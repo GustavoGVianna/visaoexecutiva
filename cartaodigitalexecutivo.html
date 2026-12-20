@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#071a35">
+<meta name="theme-color" content="#03101f">
 <meta name="description" content="Cartão digital executivo — Gustavo Vianna">
 <title>Gustavo Vianna | Cartão Digital Executivo</title>
 <style>
   :root {
-    --navy:#071a35;
+    --navy:#03101f;
     --navy2:#0b2548;
     --gold:#d9b66b;
     --gold2:#f1d995;
@@ -24,7 +24,7 @@
     min-height:100vh;
     background:
       radial-gradient(circle at 20% 0%, rgba(28,71,119,.55), transparent 34%),
-      linear-gradient(145deg,#020b18 0%,#071a35 55%,#041124 100%);
+      linear-gradient(145deg,#03101f 0%,#03101f 55%,#020b18 100%);
     color:var(--white);
     font-family:Arial, Helvetica, sans-serif;
     display:flex;
@@ -36,7 +36,7 @@
     overflow:hidden;
     border:1px solid rgba(217,182,107,.42);
     border-radius:28px;
-    background:linear-gradient(180deg,rgba(10,34,64,.98),rgba(3,15,31,.99));
+    background:linear-gradient(180deg,rgba(6,24,46,.98),rgba(3,16,31,.99));
     box-shadow:var(--shadow);
   }
   .photo-wrap{position:relative;background:#06172e;}
@@ -139,6 +139,12 @@
     box-shadow:none;
     outline:none;
   }
+
+  .btn.clube{
+    color:var(--gold2);
+    background:linear-gradient(180deg,rgba(10,34,64,.92),rgba(3,16,31,.96));
+    border:1px solid rgba(217,182,107,.65);
+  }
   .section{margin-top:20px;padding-top:18px;border-top:1px solid rgba(217,182,107,.22)}
   .section h2{font-family:Georgia,serif;color:var(--gold2);font-size:21px;margin:0 0 12px}
   .trajectory-panel[hidden]{display:none}
@@ -208,6 +214,28 @@
         <a class="btn" href="https://www.linkedin.com/in/gustavo-gonçalves-vianna" target="_blank" rel="noopener">
           <span class="icon" aria-hidden="true"><strong style="font-size:16px;letter-spacing:-1px">in</strong></span>
           LinkedIn — Página Oficial
+        </a>
+
+        <a class="btn gold" href="https://gustavogvianna.github.io/visaoexecutiva/" target="_blank" rel="noopener">
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5v13Z"/>
+              <path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>
+            </svg>
+          </span>
+          Meus livros
+        </a>
+
+
+        <a class="btn clube" href="https://clubedeautores.com.br/livros/autores/gustavo-goncalves-vianna" target="_blank" rel="noopener">
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 21V5a2 2 0 0 1 2-2h2v18H7a2 2 0 0 1-2-2Z"/>
+              <path d="M11 21V3h2a2 2 0 0 1 2 2v16h-4Z"/>
+              <path d="m16.5 4.5 3.9 1-4.2 15.5-3.9-1"/>
+            </svg>
+          </span>
+          Livros impressos
         </a>
 
         <a class="btn gold" href="#trajetoria" aria-expanded="false" aria-controls="trajetoria">
