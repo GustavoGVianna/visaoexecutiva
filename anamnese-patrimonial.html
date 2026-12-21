@@ -137,6 +137,36 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:28px}
     </div>
     <p class="privacy">O cliente preenche os estágios 2 (família) e 3 (financeiro), escolhe capital, coberturas e assistências, e devolve tudo para o seu WhatsApp solicitando a cotação. A cotação do prêmio é feita por você na seguradora.</p>
   </section>
+
+  <section class="card">
+    <h2>3 · Envie a proposta com o valor</h2>
+    <p class="sub">Depois que o cliente devolver o formulário e você cotar na seguradora, monte aqui a proposta e envie pelo WhatsApp. O valor vai identificado como <b>estimado</b>, sujeito à análise e aceitação da seguradora.</p>
+    <div class="grid2">
+      <div><label class="f" for="prop-name">Nome do cliente</label><input type="text" id="prop-name" placeholder="Nome do cliente"></div>
+      <div><label class="f" for="prop-phone">WhatsApp do cliente (com DDD)</label><input type="tel" id="prop-phone" placeholder="(11) 99999-9999"></div>
+      <div><label class="f" for="prop-capital">Capital segurado proposto</label><div class="money"><span>R$</span><input type="text" id="prop-capital" inputmode="numeric" placeholder="0"></div></div>
+      <div><label class="f" for="prop-insurer">Seguradora <span class="opt">(opcional)</span></label><input type="text" id="prop-insurer" placeholder="Ex.: nome da seguradora"></div>
+      <div><label class="f" for="prop-monthly">Valor mensal estimado</label><div class="money"><span>R$</span><input type="text" id="prop-monthly" inputmode="decimal" placeholder="0,00"></div></div>
+      <div><label class="f" for="prop-annual">Valor anual estimado <span class="opt">(opcional)</span></label><div class="money"><span>R$</span><input type="text" id="prop-annual" inputmode="decimal" placeholder="Calculado do mensal"></div><p class="hint">Se deixar em branco, calculamos mensal × 12.</p></div>
+      <div><label class="f" for="prop-validity">Validade da proposta</label><input type="date" id="prop-validity"></div>
+      <div><label class="f" for="prop-payment">Forma de pagamento <span class="opt">(opcional)</span></label><input type="text" id="prop-payment" placeholder="Ex.: débito em conta ou cartão"></div>
+    </div>
+    <label class="f" for="prop-coverages">Coberturas incluídas <span class="opt">(uma por linha — cole as que o cliente escolheu)</span></label>
+    <textarea id="prop-coverages">Morte por qualquer causa</textarea>
+    <label class="f" for="prop-assistances">Assistências incluídas <span class="opt">(uma por linha, opcional)</span></label>
+    <textarea id="prop-assistances" placeholder="Ex.: Assistência funeral familiar&#10;Telemedicina 24h"></textarea>
+    <label class="f" for="prop-notes">Observações <span class="opt">(opcional)</span></label>
+    <textarea id="prop-notes" placeholder="Ex.: proposta sem compromisso; contratação sujeita à declaração de saúde."></textarea>
+    <h3>Prévia da mensagem</h3>
+    <div class="summary" id="prop-preview">Preencha os campos para ver a proposta pronta.</div>
+    <div class="err" id="prop-err" role="alert"></div>
+    <div class="btnrow">
+      <button class="btn btn-green full" id="send-proposal" type="button">Enviar proposta pelo WhatsApp</button>
+      <button class="btn btn-ghost" id="copy-proposal" type="button">Copiar proposta</button>
+      <button class="btn btn-ghost" id="clear-proposal" type="button">Limpar proposta</button>
+    </div>
+    <p class="privacy">Nada é enviado automaticamente: o WhatsApp abre com a mensagem pronta e você confirma o envio lá. Confira capital, coberturas e valor antes de enviar.</p>
+  </section>
 </main>
 
 <!-- ============ MODO CLIENTE ============ -->
@@ -440,6 +470,94 @@ $("copy-link").addEventListener("click",()=>{const errs=validateConsultant();
 $("copy-message").addEventListener("click",()=>{if(showErr("consultant-err",validateSend()))return;
   saveCfg();copyText(consultantMessage(),"Mensagem completa copiada.");});
 
+
+/* ---------- Proposta do consultor: envio do valor estimado ---------- */
+function centsVal(id){
+  let v=$(id).value.trim().replace(/[^\d.,]/g,"");
+  if(!v)return 0;
+  if(v.includes(","))v=v.replace(/\./g,"").replace(",",".");
+  else if((v.match(/\./g)||[]).length>1)v=v.replace(/\./g,"");
+  const n=parseFloat(v);return isNaN(n)?0:n;
+}
+const BRL2=v=>Number(v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL",minimumFractionDigits:2,maximumFractionDigits:2});
+function propLines(id){return $(id).value.split(/\n+/).map(x=>x.replace(/^[•\-*]\s*/,"").trim()).filter(Boolean);}
+function buildProposal(){
+  const name=$("prop-name").value.trim();
+  const first=name.split(/\s+/)[0]||"";
+  const capital=moneyVal("prop-capital");
+  const monthly=centsVal("prop-monthly");
+  const annual=centsVal("prop-annual")||(monthly?monthly*12:0);
+  const insurer=$("prop-insurer").value.trim();
+  const payment=$("prop-payment").value.trim();
+  const validity=$("prop-validity").value?$("prop-validity").value.split("-").reverse().join("/"):"";
+  const cov=propLines("prop-coverages"),ast=propLines("prop-assistances");
+  const notes=$("prop-notes").value.trim();
+  const L=[];
+  L.push("*PROPOSTA DE PROTEÇÃO — SEGURO DE VIDA*");
+  L.push("");
+  L.push("Olá"+(first?", "+first:"")+"! Preparei sua proposta a partir da anamnese patrimonial que você preencheu.");
+  L.push("");
+  L.push("*Capital segurado proposto:* "+BRL(capital));
+  if(cov.length){L.push("");L.push("*Coberturas incluídas ("+cov.length+"):*");cov.forEach(v=>L.push("• "+v));}
+  if(ast.length){L.push("");L.push("*Assistências incluídas ("+ast.length+"):*");ast.forEach(v=>L.push("• "+v));}
+  L.push("");
+  L.push("*Investimento estimado:*");
+  if(monthly)L.push("• "+BRL2(monthly)+" por mês");
+  if(annual)L.push("• "+BRL2(annual)+" por ano");
+  if(payment)L.push("Forma de pagamento: "+payment);
+  if(insurer)L.push("Seguradora: "+insurer);
+  if(validity)L.push("Validade desta proposta: até "+validity);
+  if(notes){L.push("");L.push(notes);}
+  L.push("");
+  L.push("*Importante:* este é um valor estimado, calculado para o capital, as coberturas e as assistências acima. O valor final e a aceitação dependem da análise da seguradora, da declaração de saúde e das condições vigentes na contratação.");
+  L.push("");
+  L.push("Se fizer sentido para você, me responda por aqui que eu conduzo os próximos passos da contratação. Se quiser ajustar capital ou coberturas, também ajustamos juntos.");
+  L.push("");
+  L.push(consultant.name||"");
+  if(consultant.role)L.push(consultant.role);
+  if(consultant.brand)L.push(consultant.brand);
+  return L.join("\n").trim();
+}
+function validateProposal(){
+  readCfgForm();const errs=[];
+  if(consultant.name.length<3)errs.push("preencha seu nome na etapa 1 — ele assina a proposta.");
+  if($("prop-name").value.trim().length<2)errs.push("informe o nome do cliente.");
+  if(!phoneOk($("prop-phone").value))errs.push("informe o WhatsApp do cliente com DDD.");
+  if(moneyVal("prop-capital")<=0)errs.push("informe o capital segurado proposto.");
+  if(centsVal("prop-monthly")<=0&&centsVal("prop-annual")<=0)errs.push("informe o valor mensal ou anual estimado.");
+  if(!propLines("prop-coverages").length)errs.push("informe ao menos uma cobertura incluída.");
+  return errs;
+}
+function refreshProposal(){
+  const ready=$("prop-name").value.trim()||moneyVal("prop-capital")||centsVal("prop-monthly")||centsVal("prop-annual");
+  $("prop-preview").textContent=ready?buildProposal():"Preencha os campos para ver a proposta pronta.";
+}
+["prop-name","prop-insurer","prop-payment","prop-validity","prop-coverages","prop-assistances","prop-notes"].forEach(id=>{
+  $(id).addEventListener("input",refreshProposal);});
+$("prop-phone").addEventListener("input",e=>{e.target.value=fmtPhone(e.target.value);});
+$("prop-capital").addEventListener("input",e=>{const d=digits(e.target.value).slice(0,9);
+  e.target.value=d?Number(d).toLocaleString("pt-BR"):"";refreshProposal();});
+["prop-monthly","prop-annual"].forEach(id=>$(id).addEventListener("input",refreshProposal));
+/* Reaproveita cliente informado na etapa 2, sem sobrescrever o que já foi digitado na proposta */
+$("dst-name").addEventListener("input",e=>{if(!$("prop-name").value)$("prop-name").value=e.target.value;refreshProposal();});
+$("dst-phone").addEventListener("input",e=>{if(!$("prop-phone").value)$("prop-phone").value=e.target.value;});
+$("send-proposal").addEventListener("click",()=>{
+  if(showErr("prop-err",validateProposal()))return;showErr("prop-err",[]);saveCfg();refreshProposal();
+  const url="https://wa.me/"+waNumber($("prop-phone").value)+"?text="+encodeURIComponent(buildProposal());
+  window.open(url,"_blank")||(location.href=url);
+  toast("WhatsApp aberto com a proposta pronta — confira e aperte enviar lá.");
+});
+$("copy-proposal").addEventListener("click",()=>{
+  if(showErr("prop-err",validateProposal()))return;showErr("prop-err",[]);
+  copyText(buildProposal(),"Proposta copiada.");});
+$("clear-proposal").addEventListener("click",()=>{
+  ["prop-name","prop-phone","prop-capital","prop-insurer","prop-monthly","prop-annual","prop-payment","prop-assistances","prop-notes"].forEach(id=>$(id).value="");
+  $("prop-coverages").value="Morte por qualquer causa";setProposalValidity();refreshProposal();toast("Proposta limpa.");});
+function setProposalValidity(){
+  const d=new Date();d.setDate(d.getDate()+7);
+  $("prop-validity").value=d.toISOString().slice(0,10);
+}
+
 /* ---------- Cliente: navegação e validação ---------- */
 let screen=1;
 function go(n){screen=n;document.querySelectorAll("[data-screen]").forEach(s=>s.classList.toggle("hidden",+s.dataset.screen!==n));
@@ -600,7 +718,7 @@ $("clear-all").addEventListener("click",()=>{
       if(saved)consultant=Object.assign(consultant,saved);}catch(e){}
     $("consultant-mode").classList.remove("hidden");
     $("hdr-badge").textContent="Área do consultor";
-    fillCfgForm();applyIdentity();
+    fillCfgForm();applyIdentity();setProposalValidity();refreshProposal();
   }
 })();
 </script>
