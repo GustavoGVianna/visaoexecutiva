@@ -125,14 +125,15 @@
 
   .toc{display:grid;grid-template-columns:1fr 1fr;gap:8px 56px;margin:0;padding:0;list-style:none;counter-reset:cap}
   .toc li{
-    display:flex;gap:16px;align-items:baseline;padding:12px 4px;
+    display:flex;gap:16px;align-items:baseline;padding:12px 4px;min-width:0;
     border-bottom:1px solid var(--line);
   }
   .toc .num{
     font-family:"Playfair Display",Georgia,serif;font-weight:800;color:#9a7a2e;
-    font-size:1.05rem;min-width:2.2em;
+    font-size:1.05rem;flex:0 0 2.2em;white-space:nowrap;
   }
-  .toc .appendix .num{color:var(--muted);font-size:.85rem;font-family:"Public Sans",sans-serif;font-weight:700;letter-spacing:.06em}
+  .toc li>span:last-child{min-width:0;overflow-wrap:break-word}
+  .toc .appendix .num{color:var(--muted);font-size:.85rem;font-family:"Public Sans",sans-serif;font-weight:700;letter-spacing:.06em;flex:0 0 7.6em}
 
   .gallery{display:grid;grid-template-columns:1fr 1fr;gap:36px}
   .gallery figure{margin:0}
