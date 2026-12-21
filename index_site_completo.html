@@ -1380,10 +1380,11 @@ Da gestão reativa à visão de futuro.</p>
               <span class="px-2.5 py-1 rounded-full bg-gold-500/10 border border-gold-500/30 uppercase tracking-wider font-semibold">${item.tag}</span>
               <span class="text-gray-400">${item.date}</span>
             </div>
+            ${item.images && item.images.length ? `<img src="${item.images[0]}" alt="${item.title}" loading="lazy" class="w-full h-auto object-contain rounded-xl border border-gold-500/20 bg-black/20 mb-4">` : ''}
             <h4 class="font-serif text-lg font-bold text-white mb-3 group-hover:text-gold-300 transition-colors">${item.title}</h4>
             <p class="text-xs text-gray-400 leading-relaxed mb-6">${item.summary}</p>
           </div>
-          <button onclick="openReadModal(${item.id})" class="w-full py-2.5 rounded-xl border border-gold-500/30 text-gold-300 hover:bg-gold-500 hover:text-obsidian text-xs font-semibold uppercase tracking-wider transition-all">
+          <button onclick="openReadModal('${item.id}')" class="w-full py-2.5 rounded-xl border border-gold-500/30 text-gold-300 hover:bg-gold-500 hover:text-obsidian text-xs font-semibold uppercase tracking-wider transition-all">
             Ler Artigo Completo
           </button>
         `;
@@ -1405,7 +1406,7 @@ Da gestão reativa à visão de futuro.</p>
 
     // Read Artigo Modal
     function openReadModal(id) {
-      const artigo = publications.find(p => p.id === id);
+      const artigo = publications.find(p => String(p.id) === String(id));
       if (!artigo) return;
 
       const modalContent = document.getElementById('modalContent');
@@ -2139,15 +2140,14 @@ Da gestão reativa à visão de futuro.</p>
     if (!Array.isArray(data)) return;
     const cloudItems = data.map(function (row) {
       return {
-        id: Number(row.id),
+        id: 'cloud-' + row.id,
         title: row.title, category: row.category, date: row.date, tag: row.tag,
         summary: row.summary, content: row.content, images: Array.isArray(row.images) ? row.images : []
       };
     });
     const defaults = (typeof defaultPublications !== 'undefined' ? defaultPublications : []).map(function (x) { return Object.assign({}, x); });
-    const byTitle = new Map(cloudItems.map(function (x) { return [x.title, x]; }));
-    const merged = defaults.map(function (x) { return byTitle.has(x.title) ? Object.assign({}, x, byTitle.get(x.title)) : x; });
-    cloudItems.forEach(function (x) { if (!merged.some(function (m) { return m.title === x.title; })) merged.push(x); });
+    const cloudTitles = new Set(cloudItems.map(function (x) { return x.title; }));
+    const merged = cloudItems.concat(defaults.filter(function (x) { return !cloudTitles.has(x.title); }));
     publications = merged;
     window.publications = publications;
     try { if (window.__gustavoPersistPublications) await window.__gustavoPersistPublications(publications); } catch (e) {}
@@ -2162,7 +2162,7 @@ Da gestão reativa à visão de futuro.</p>
     const payload = { title: post.title, category: post.category, date: post.date, tag: post.tag, summary: post.summary, content: post.content, images: post.images || [] };
     const { data, error } = await client.from('site_publications').insert(payload).select('*').single();
     if (error) return { ok: false, error: error.message || 'insert_failed' };
-    if (data) post.id = Number(data.id);
+    if (data) post.id = 'cloud-' + data.id;
     return { ok: true, data: data };
   }
 
