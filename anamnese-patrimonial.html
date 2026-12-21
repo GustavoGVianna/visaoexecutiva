@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Anamnese patrimonial para cotação de seguro de vida: entrevista guiada entre consultor e cliente, com cálculo do capital sugerido e escolha de coberturas e assistências.">
+<meta property="og:title" content="Anamnese Patrimonial — Seguro de Vida">
+<meta property="og:description" content="Responda à entrevista, veja o capital sugerido e solicite sua cotação pelo WhatsApp.">
+<meta property="og:type" content="website">
+<title>Anamnese Patrimonial — Seguro de Vida</title>
+<style>
+:root{--bg:#03101f;--panel:#071a30;--panel2:#0a2240;--line:#1d3a5f;--gold:#d4af37;--gold2:#f0d27a;--text:#f4f7fb;--muted:#a9bcd4;--green:#22c55e;--red:#f87171;--radius:16px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%}
+.wrap{max-width:860px;margin:0 auto;padding:16px 14px 48px}
+header.top{display:flex;gap:14px;align-items:center;padding:18px 4px 14px;border-bottom:1px solid var(--line)}
+.avatar{width:72px;height:72px;border-radius:50%;border:2px solid var(--gold);object-fit:cover;background:var(--panel2);flex:0 0 auto}
+.avatar-fallback{width:72px;height:72px;border-radius:50%;border:2px solid var(--gold);background:var(--panel2);color:var(--gold2);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;flex:0 0 auto}
+h1{font-size:22px;margin:0;line-height:1.2}
+.role{color:var(--gold2);font-size:14px;margin:2px 0 0}
+.brand{color:var(--muted);font-size:13px;margin:0}
+.badge{display:inline-block;background:rgba(212,175,55,.14);color:var(--gold2);border:1px solid rgba(212,175,55,.45);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px 18px;margin-top:18px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.card h2{margin:0 0 6px;font-size:19px}
+.card h3{margin:22px 0 8px;font-size:16px;color:var(--gold2)}
+.sub{color:var(--muted);margin:0 0 14px;font-size:14px}
+label.f{display:block;margin:14px 0 6px;font-weight:600;font-size:14px}
+label.f .opt{color:var(--muted);font-weight:400}
+input[type=text],input[type=tel],input[type=email],input[type=date],input[type=number],input[type=url],select,textarea{width:100%;background:#041426;border:1px solid var(--line);border-radius:12px;color:var(--text);padding:13px 14px;font-size:16px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--gold)}
+textarea{min-height:96px;resize:vertical}
+.grid2{display:grid;grid-template-columns:1fr;gap:0 14px}
+@media(min-width:640px){.grid2{grid-template-columns:1fr 1fr}}
+.money{position:relative}
+.money span{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:14px}
+.money input{padding-left:44px}
+.hint{color:var(--muted);font-size:13px;margin:6px 0 0}
+.err{display:none;background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.5);color:#fecaca;border-radius:12px;padding:12px 14px;margin-top:14px;font-size:14px}
+.err.show{display:block}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:15px 20px;font-size:16px;font-weight:700;cursor:pointer;text-decoration:none;width:100%;min-height:52px}
+.btn-gold{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1a1405}
+.btn-green{background:var(--green);color:#052e12}
+.btn-ghost{background:transparent;color:var(--gold2);border:1px solid var(--line)}
+.btn:active{transform:translateY(1px)}
+.btnrow{display:grid;gap:10px;margin-top:18px}
+@media(min-width:640px){.btnrow{grid-template-columns:1fr 1fr}.btnrow .full{grid-column:1/-1}}
+.steps{display:flex;gap:8px;margin-top:18px}
+.stepdot{flex:1;text-align:center;font-size:12px;color:var(--muted);padding:8px 4px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.stepdot.on{color:#1a1405;background:linear-gradient(180deg,var(--gold2),var(--gold));font-weight:700;border-color:var(--gold)}
+.progress{height:8px;background:var(--panel2);border-radius:99px;overflow:hidden;margin-top:10px}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));width:33%;transition:width .3s}
+.rapport{background:#041426;border-left:4px solid var(--gold);border-radius:12px;padding:16px;white-space:pre-wrap}
+.consent{display:flex;gap:12px;align-items:flex-start;background:#041426;border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:16px;cursor:pointer}
+.consent input{width:22px;height:22px;flex:0 0 auto;accent-color:var(--gold);margin-top:2px}
+.privacy{color:var(--muted);font-size:13px;margin-top:12px}
+.calc{background:#041426;border:1px solid rgba(212,175,55,.45);border-radius:14px;padding:16px;margin-top:18px}
+.calc .big{font-size:30px;font-weight:800;color:var(--gold2);line-height:1.15}
+.calc table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+.calc td{padding:6px 0;border-top:1px solid var(--line);color:var(--muted)}
+.calc td:last-child{text-align:right;color:var(--text);white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--gold);height:36px}
+.capital-out{font-size:26px;font-weight:800;color:var(--gold2)}
+.group-title{margin:24px 0 4px;font-size:15px;color:var(--gold2);text-transform:uppercase;letter-spacing:.05em}
+.choice{display:flex;gap:12px;align-items:flex-start;background:#041426;border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:10px;cursor:pointer}
+.choice input{width:22px;height:22px;flex:0 0 auto;accent-color:var(--gold);margin-top:2px}
+.choice b{display:block;font-size:15px}
+.choice small{color:var(--muted);display:block;margin-top:2px;font-size:13px}
+.choice .rec{color:var(--gold2);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.choice.locked{opacity:.92;border-color:rgba(212,175,55,.5)}
+.summary{white-space:pre-wrap;background:#041426;border:1px solid var(--line);border-radius:14px;padding:16px;font-size:14px;max-height:420px;overflow:auto}
+.hidden{display:none!important}
+.photo-row{display:flex;gap:14px;align-items:center;margin-top:8px}
+.filebtn{display:inline-block;background:var(--panel2);border:1px solid var(--line);color:var(--gold2);border-radius:12px;padding:12px 16px;font-weight:700;cursor:pointer}
+footer{color:var(--muted);font-size:12px;text-align:center;margin-top:28px}
+.toast{position:fixed;left:14px;right:14px;bottom:14px;background:#0a2240;border:1px solid var(--gold);color:var(--text);border-radius:14px;padding:14px 16px;z-index:50;display:none;box-shadow:0 12px 32px rgba(0,0,0,.5)}
+.toast.show{display:block}
+@media print{.btnrow,.steps,.progress,.toast{display:none}body{background:#fff;color:#111}.card{box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <img id="hdr-photo" class="avatar hidden" alt="Foto do consultor">
+  <div id="hdr-initials" class="avatar-fallback" aria-hidden="true">?</div>
+  <div>
+    <span class="badge" id="hdr-badge">Anamnese Patrimonial</span>
+    <h1 id="hdr-name">Consultor de Seguro de Vida</h1>
+    <p class="role" id="hdr-role">Especialista em proteção familiar e patrimonial</p>
+    <p class="brand" id="hdr-brand"></p>
+  </div>
+</header>
+
+<!-- ============ MODO CONSULTOR ============ -->
+<main id="consultant-mode" class="hidden">
+  <section class="card">
+    <h2>1 · Personalize com a sua identidade</h2>
+    <p class="sub">Preencha uma vez neste aparelho. Nome, foto e WhatsApp vão no link do cliente já travados — o cliente não consegue alterar. Nenhum dado do cliente vai no link.</p>
+    <div class="photo-row">
+      <img id="cfg-photo-preview" class="avatar hidden" alt="Sua foto">
+      <div id="cfg-initials" class="avatar-fallback" aria-hidden="true">?</div>
+      <div>
+        <label class="filebtn" for="cfg-photo">Enviar minha foto</label>
+        <input type="file" id="cfg-photo" accept="image/*" class="hidden">
+        <p class="hint">A foto é reduzida automaticamente para caber no link.</p>
+      </div>
+    </div>
+    <div class="grid2">
+      <div><label class="f" for="cfg-name">Seu nome completo</label><input type="text" id="cfg-name" placeholder="Ex.: Maria Silva" autocomplete="name"></div>
+      <div><label class="f" for="cfg-whatsapp">Seu WhatsApp (com DDD)</label><input type="tel" id="cfg-whatsapp" placeholder="(11) 99999-9999" autocomplete="tel"></div>
+      <div><label class="f" for="cfg-role">Seu título / especialidade</label><input type="text" id="cfg-role" placeholder="Ex.: Consultora em proteção familiar"></div>
+      <div><label class="f" for="cfg-brand">Empresa / marca <span class="opt">(opcional)</span></label><input type="text" id="cfg-brand" placeholder="Ex.: Silva Proteção Financeira"></div>
+    </div>
+    <label class="f" for="cfg-photo-url">Ou endereço (URL) da sua foto <span class="opt">(opcional, se preferir não enviar arquivo)</span></label>
+    <input type="url" id="cfg-photo-url" placeholder="https://...">
+    <label class="f" for="cfg-welcome">Mensagem de boas-vindas e rapport</label>
+    <textarea id="cfg-welcome"></textarea>
+    <p class="hint">Use <b>{cliente}</b> para o primeiro nome do cliente e <b>{consultor}</b> para o seu nome. O link da entrevista é acrescentado automaticamente no envio pelo WhatsApp.</p>
+    <div class="btnrow">
+      <button class="btn btn-ghost" id="cfg-save" type="button">Salvar minha identidade</button>
+      <button class="btn btn-ghost" id="cfg-preview" type="button">Ver como o cliente vê</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>2 · Envie a entrevista ao cliente</h2>
+    <p class="sub">Informe quem vai receber. O nome e o celular servem só para montar a mensagem no seu WhatsApp — não entram no link.</p>
+    <div class="grid2">
+      <div><label class="f" for="dst-name">Nome do cliente</label><input type="text" id="dst-name" placeholder="Nome do cliente"></div>
+      <div><label class="f" for="dst-phone">WhatsApp do cliente (com DDD)</label><input type="tel" id="dst-phone" placeholder="(11) 99999-9999"></div>
+    </div>
+    <div class="err" id="consultant-err" role="alert"></div>
+    <div class="btnrow">
+      <button class="btn btn-green full" id="send-to-client" type="button">Enviar boas-vindas + link pelo WhatsApp</button>
+      <button class="btn btn-ghost" id="copy-link" type="button">Copiar link do cliente</button>
+      <button class="btn btn-ghost" id="copy-message" type="button">Copiar mensagem completa</button>
+    </div>
+    <p class="privacy">O cliente preenche os estágios 2 (família) e 3 (financeiro), escolhe capital, coberturas e assistências, e devolve tudo para o seu WhatsApp solicitando a cotação. A cotação do prêmio é feita por você na seguradora.</p>
+  </section>
+</main>
+
+<!-- ============ MODO CLIENTE ============ -->
+<main id="client-mode" class="hidden">
+  <div class="steps" aria-hidden="true">
+    <div class="stepdot" data-dot="1">1 · Boas-vindas</div>
+    <div class="stepdot" data-dot="2">2 · Família</div>
+    <div class="stepdot" data-dot="3">3 · Financeiro e proteção</div>
+  </div>
+  <div class="progress"><i id="progress-bar"></i></div>
+
+  <section class="card" data-screen="1">
+    <h2>Boas-vindas</h2>
+    <div class="rapport" id="welcome-text"></div>
+    <h3>Seus dados</h3>
+    <div class="grid2">
+      <div><label class="f" for="cli-name">Nome completo</label><input type="text" id="cli-name" autocomplete="name" placeholder="Seu nome completo"></div>
+      <div><label class="f" for="cli-dob">Data de nascimento</label><input type="date" id="cli-dob" autocomplete="bday"></div>
+      <div><label class="f" for="cli-phone">Seu WhatsApp (com DDD)</label><input type="tel" id="cli-phone" autocomplete="tel" placeholder="(11) 99999-9999"></div>
+      <div><label class="f" for="cli-email">E-mail <span class="opt">(opcional)</span></label><input type="email" id="cli-email" autocomplete="email" placeholder="voce@email.com"></div>
+    </div>
+    <label class="consent"><input type="checkbox" id="cli-consent"><span>Autorizo o uso das informações desta entrevista somente para análise e cotação do meu seguro de vida, e o retorno do consultor pelo WhatsApp.</span></label>
+    <p class="privacy">Privacidade: suas respostas não ficam gravadas nesta página nem vão no link. Ao final, elas são montadas numa mensagem que você mesmo envia pelo seu WhatsApp.</p>
+    <div class="err" id="err-1" role="alert"></div>
+    <div class="btnrow"><button class="btn btn-gold full" type="button" data-next="2">Começar — estágio 2: família</button></div>
+  </section>
+
+  <section class="card hidden" data-screen="2">
+    <h2>Estágio 2 · Família e dependentes</h2>
+    <p class="sub">Quem depende da sua renda hoje, e por quanto tempo a proteção precisa durar?</p>
+    <div class="grid2">
+      <div><label class="f" for="fam-status">Estado civil</label>
+        <select id="fam-status"><option value="">Selecione</option><option>Solteiro(a)</option><option>Casado(a) / união estável</option><option>Divorciado(a)</option><option>Viúvo(a)</option></select></div>
+      <div><label class="f" for="fam-dependents">Quantas pessoas dependem da sua renda?</label><input type="number" id="fam-dependents" min="0" max="20" inputmode="numeric" placeholder="Ex.: 3"></div>
+      <div><label class="f" for="fam-ages">Idades dos dependentes <span class="opt">(opcional)</span></label><input type="text" id="fam-ages" placeholder="Ex.: cônjuge 38, filhos 10 e 6"></div>
+      <div><label class="f" for="fam-years">Por quantos anos sua família precisaria de suporte?</label><input type="number" id="fam-years" min="1" max="40" inputmode="numeric" placeholder="Ex.: 15"></div>
+    </div>
+    <label class="f" for="fam-notes">Conte um pouco da sua realidade familiar <span class="opt">(opcional)</span></label>
+    <textarea id="fam-notes" placeholder="Ex.: sou a principal renda da casa; meu filho mais novo está na escola; quero garantir educação e o padrão de vida."></textarea>
+    <div class="err" id="err-2" role="alert"></div>
+    <div class="btnrow">
+      <button class="btn btn-ghost" type="button" data-back="1">Voltar</button>
+      <button class="btn btn-gold" type="button" data-next="3">Continuar — estágio 3</button>
+    </div>
+  </section>
+
+  <section class="card hidden" data-screen="3">
+    <h2>Estágio 3 · Financeiro e proteção</h2>
+    <p class="sub">Estes valores calculam o capital sugerido. Use valores aproximados, sem centavos.</p>
+    <div class="grid2">
+      <div><label class="f" for="fin-income">Sua renda mensal</label><div class="money"><span>R$</span><input type="text" id="fin-income" inputmode="numeric" placeholder="0"></div></div>
+      <div><label class="f" for="fin-expenses">Despesas mensais da família a manter</label><div class="money"><span>R$</span><input type="text" id="fin-expenses" inputmode="numeric" placeholder="0"></div></div>
+      <div><label class="f" for="fin-debts">Dívidas e financiamentos (saldo total)</label><div class="money"><span>R$</span><input type="text" id="fin-debts" inputmode="numeric" placeholder="0"></div></div>
+      <div><label class="f" for="fin-education">Educação dos filhos / objetivos (total)</label><div class="money"><span>R$</span><input type="text" id="fin-education" inputmode="numeric" placeholder="0"></div></div>
+      <div><label class="f" for="fin-reserve">Reserva e investimentos que já tem</label><div class="money"><span>R$</span><input type="text" id="fin-reserve" inputmode="numeric" placeholder="0"></div></div>
+      <div><label class="f" for="fin-existing">Seguro de vida que já tem (capital)</label><div class="money"><span>R$</span><input type="text" id="fin-existing" inputmode="numeric" placeholder="0"></div></div>
+    </div>
+    <label class="f" for="fin-notes">Algo mais sobre seu momento financeiro? <span class="opt">(opcional)</span></label>
+    <textarea id="fin-notes" placeholder="Ex.: autônomo, renda varia; financiamento do imóvel até 2040; quero proteger também em caso de doença grave."></textarea>
+
+    <div class="calc" aria-live="polite">
+      <div class="sub" style="margin:0">Capital sugerido pela entrevista</div>
+      <div class="big" id="suggested-out">R$ 0</div>
+      <table id="calc-table"></table>
+      <p class="hint" id="calc-note">Preencha despesas e anos de suporte para ver o cálculo. Teto desta entrevista: R$ 1.000.000.</p>
+    </div>
+
+    <h3>Capital que você quer cotar</h3>
+    <div class="capital-out" id="capital-out">R$ 100.000</div>
+    <input type="range" id="capital" min="50000" max="1000000" step="10000" value="100000" aria-label="Capital segurado desejado, de 50 mil a 1 milhão de reais">
+    <div class="grid2">
+      <div><label class="f" for="capital-input">Ou digite o valor (até R$ 1.000.000)</label><div class="money"><span>R$</span><input type="text" id="capital-input" inputmode="numeric"></div></div>
+      <div><label class="f">&nbsp;</label><button class="btn btn-ghost" type="button" id="use-suggested">Usar o capital sugerido</button></div>
+    </div>
+
+    <h3>Coberturas do seguro de vida</h3>
+    <p class="sub">Marque o que quer incluir na cotação. A disponibilidade e os limites variam por seguradora — o consultor confirma na proposta.</p>
+    <div id="coverages"></div>
+
+    <h3>Assistências</h3>
+    <p class="sub">Serviços para usar em vida ou de apoio à família. Marque os que têm valor para você.</p>
+    <div id="assistances"></div>
+
+    <div class="err" id="err-3" role="alert"></div>
+    <div class="btnrow">
+      <button class="btn btn-ghost" type="button" data-back="2">Voltar</button>
+      <button class="btn btn-gold" type="button" id="to-summary">Ver resumo e solicitar cotação</button>
+    </div>
+  </section>
+
+  <section class="card hidden" data-screen="4">
+    <h2>Resumo da sua solicitação</h2>
+    <p class="sub">Confira. Ao tocar no botão verde, o WhatsApp abre com a mensagem pronta — é só apertar enviar lá.</p>
+    <div class="summary" id="summary-text"></div>
+    <div class="err" id="err-4" role="alert"></div>
+    <div class="btnrow">
+      <button class="btn btn-ghost" type="button" data-back="3">Voltar e ajustar</button>
+      <button class="btn btn-green" type="button" id="send-quote">Solicitar cotação pelo WhatsApp</button>
+      <button class="btn btn-ghost" type="button" id="copy-summary">Copiar resumo</button>
+      <button class="btn btn-ghost" type="button" id="clear-all">Apagar tudo e recomeçar</button>
+    </div>
+    <p class="privacy">Nada é enviado automaticamente: a mensagem só sai quando você confirma o envio no WhatsApp.</p>
+  </section>
+</main>
+
+<footer>Anamnese Patrimonial · Entrevista para cotação de seguro de vida · Valores sugeridos são estimativa de planejamento, não proposta de seguro.</footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const BRL=v=>Number(v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0});
+const digits=v=>String(v||"").replace(/\D/g,"");
+const moneyVal=id=>{const n=parseInt(digits($(id).value)||"0",10);return isNaN(n)?0:n;};
+function fmtPhone(v){let d=digits(v);if(d.startsWith("55")&&d.length>11)d=d.slice(2);d=d.slice(0,11);
+  if(d.length<=2)return d?"("+d:"";if(d.length<=6)return "("+d.slice(0,2)+") "+d.slice(2);
+  if(d.length<=10)return "("+d.slice(0,2)+") "+d.slice(2,6)+"-"+d.slice(6);
+  return "("+d.slice(0,2)+") "+d.slice(2,7)+"-"+d.slice(7);}
+function phoneOk(v){let d=digits(v);if(d.startsWith("55")&&d.length>11)d=d.slice(2);return d.length===10||d.length===11;}
+function waNumber(v){let d=digits(v);if(d.startsWith("55")&&d.length>11)return d;return "55"+d;}
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),4200);}
+function showErr(id,msgs){const e=$(id);if(!msgs.length){e.classList.remove("show");e.textContent="";return false;}
+  e.innerHTML="<b>Confira:</b><br>"+msgs.map(m=>"• "+m).join("<br>");e.classList.add("show");e.scrollIntoView({behavior:"smooth",block:"center"});return true;}
+function initials(name){const p=String(name||"").trim().split(/\s+/).filter(Boolean);return p.length?((p[0][0]||"")+(p.length>1?p[p.length-1][0]:"")).toUpperCase():"?";}
+
+/* ---------- Catálogo: coberturas e assistências do mercado brasileiro ---------- */
+const COVERAGES=[
+ ["Proteção principal",[
+  ["Morte por qualquer causa","Paga o capital aos beneficiários em caso de falecimento, natural ou acidental. É a cobertura básica do seguro de vida.",true,true],
+  ["Morte acidental (indenização especial)","Valor adicional se o falecimento for por acidente — em muitas apólices, dobra o capital.",false,true],
+  ["Inclusão do cônjuge","Estende a proteção ao cônjuge/companheiro(a) na mesma apólice.",false,false],
+  ["Inclusão dos filhos","Estende a proteção aos filhos dependentes.",false,false],
+  ["Doença congênita de filhos","Indenização se um filho nascer com doença congênita prevista em contrato.",false,false]
+ ]],
+ ["Invalidez e incapacidade",[
+  ["Invalidez permanente por acidente (IPA)","Paga a você, em vida, se um acidente causar perda total ou parcial definitiva de membro ou função.",false,true],
+  ["Invalidez funcional por doença (IFPD)","Paga a você se uma doença causar incapacidade funcional total e permanente.",false,true],
+  ["Invalidez laborativa por doença","Paga a você se uma doença impedir definitivamente o exercício da sua profissão.",false,false],
+  ["Diária por incapacidade temporária (DIT)","Valor por dia enquanto você estiver afastado do trabalho por doença ou acidente.",false,true],
+  ["Diária por internação hospitalar (DIH)","Valor por dia de internação hospitalar, por doença ou acidente.",false,false],
+  ["Diária de UTI","Valor reforçado por dia em unidade de terapia intensiva.",false,false],
+  ["Despesas médicas, hospitalares e odontológicas (DMHO)","Reembolso de despesas de tratamento após acidente coberto.",false,false],
+  ["Fratura de ossos por acidente","Indenização em caso de fratura decorrente de acidente.",false,false],
+  ["Cirurgias","Indenização para cirurgias previstas em contrato.",false,false],
+  ["Acessibilidade e adaptação por invalidez","Ajuda de custo para adaptar casa/veículo após invalidez por acidente.",false,false],
+  ["Auxílio medicamento","Ajuda para compra de medicamentos após evento coberto.",false,false]
+ ]],
+ ["Doenças",[
+  ["Doenças graves","Capital pago em vida no diagnóstico de doenças como câncer, infarto, AVC, insuficiência renal ou transplante.",false,true],
+  ["Doenças graves ampliadas","Lista maior de doenças e condições cobertas, conforme a seguradora.",false,false],
+  ["Diagnóstico de câncer","Capital específico no diagnóstico definitivo de câncer.",false,false],
+  ["Doença terminal (antecipação)","Antecipa parte do capital em caso de doença terminal comprovada.",false,false]
+ ]],
+ ["Renda e família",[
+  ["Perda de renda / desemprego involuntário","Ajuda financeira temporária se perder o emprego sem justa causa.",false,false],
+  ["Dispensa do prêmio (desemprego ou incapacidade)","A seguradora paga o prêmio por um período para você não perder a proteção.",false,false],
+  ["Auxílio funeral (cobertura)","Valor pago à família para as despesas do funeral.",false,true],
+  ["Cesta básica / auxílio alimentação por morte","Cestas ou valor mensal à família por um período após o falecimento.",false,false],
+  ["Educação dos filhos","Valor destinado aos estudos dos filhos em caso de falecimento ou invalidez.",false,false],
+  ["Despesas extras e inventário","Ajuda para custos imediatos da família, como inventário e burocracias.",false,false]
+ ]]
+];
+const ASSISTANCES=[
+ ["Funeral e apoio à família",[
+  ["Assistência funeral individual","Organização completa do funeral do segurado, sem a família se preocupar com burocracia.",true],
+  ["Assistência funeral familiar","Funeral organizado para segurado, cônjuge e filhos dependentes.",true],
+  ["Funeral para pais e sogros","Estende a assistência funeral a pai, mãe, sogro e sogra.",false],
+  ["Traslado e repatriação","Transporte do corpo no Brasil ou retorno do exterior.",false],
+  ["Cesta natalidade","Kit de apoio na chegada de um bebê.",false]
+ ]],
+ ["Saúde em vida",[
+  ["Telemedicina 24h","Consulta médica por vídeo, a qualquer hora, com receita e atestado digitais.",true],
+  ["Orientação médica por telefone","Enfermeiros e médicos para tirar dúvidas e orientar urgências.",false],
+  ["Segunda opinião médica nacional","Revisão de diagnóstico ou tratamento por especialistas no Brasil.",false],
+  ["Segunda opinião médica internacional","Revisão do caso por centros médicos de referência no exterior.",true],
+  ["Orientação psicológica","Apoio psicológico online para você e, em alguns planos, a família.",true],
+  ["Orientação nutricional","Acompanhamento com nutricionista online.",false],
+  ["Orientação esportiva e bem-estar","Apoio para atividade física, hábitos saudáveis e qualidade de vida.",false],
+  ["Orientação gestacional","Acompanhamento e dúvidas durante a gravidez.",false],
+  ["Check-up e autocuidado","Avaliações preventivas e programas de saúde digital.",false],
+  ["Descontos em farmácias e medicamentos","Preços reduzidos em redes credenciadas.",false]
+ ]],
+ ["Dia a dia e patrimônio",[
+  ["Assistência residencial 24h","Eletricista, encanador, chaveiro e outros serviços de emergência em casa.",true],
+  ["Check-up lar kids","Revisão de segurança da casa pensando nas crianças.",false],
+  ["Assistência pet","Apoio veterinário e serviços para cães e gatos.",false],
+  ["Motorista amigo","Motorista para levar você e seu carro para casa com segurança.",false],
+  ["Cesta básica assistencial","Cestas por alguns meses em situações previstas no plano.",false],
+  ["Proteção pessoal e digital","Apoio em roubo/furto e orientação de segurança pessoal e digital.",false],
+  ["Assistência viagem","Suporte em viagens nacionais e internacionais.",false],
+  ["Clube de benefícios e descontos","Descontos em academias, lojas, cursos e serviços parceiros.",false]
+ ]],
+ ["Orientação especializada",[
+  ["Orientação financeira","Ajuda para organizar orçamento, dívidas e planejamento.",false],
+  ["Orientação jurídica","Primeira orientação legal por telefone ou online.",false],
+  ["Apoio contra atos de violência","Orientação e suporte em situações de violência, inclusive doméstica.",false]
+ ]]
+];
+function renderChoices(elId,groups,kind){
+  const box=$(elId);let html="";
+  groups.forEach(([g,items])=>{html+='<div class="group-title">'+g+"</div>";
+    items.forEach(it=>{const name=it[0],desc=it[1];
+      const locked=kind==="cov"&&it[2];const rec=kind==="cov"?it[3]:it[2];
+      html+='<label class="choice'+(locked?" locked":"")+'"><input type="checkbox" class="'+kind+'-item" value="'+name.replace(/"/g,"&quot;")+'"'+(locked?" checked disabled":"")+"><span>"+
+        (rec?'<span class="rec">Recomendado</span>':"")+"<b>"+name+(locked?" (básica)":"")+"</b><small>"+desc+"</small></span></label>";});});
+  box.innerHTML=html;
+}
+renderChoices("coverages",COVERAGES,"cov");
+renderChoices("assistances",ASSISTANCES,"ast");
+const chosen=kind=>Array.from(document.querySelectorAll("."+kind+"-item:checked")).map(e=>e.value);
+
+/* ---------- Identidade do consultor (editável; viaja no link, travada p/ cliente) ---------- */
+const DEFAULT_WELCOME="Olá, {cliente}! Tudo bem?\n\nSou {consultor} e preparei esta entrevista para entendermos, com calma, como proteger você e sua família. São só dois estágios curtos: primeiro sua família, depois sua realidade financeira.\n\nCom suas respostas, calculamos juntos um capital sugerido e você escolhe as coberturas e assistências que fazem sentido. Ao final, você me devolve tudo pelo WhatsApp e eu preparo sua cotação sem compromisso.\n\nSuas informações são confidenciais e usadas somente para esta análise. Vamos começar?";
+let consultant={name:"",role:"",brand:"",whatsapp:"",photo:"",photoUrl:"",welcome:DEFAULT_WELCOME};
+function encodeCfg(c){const json=JSON.stringify(c);const b64=btoa(unescape(encodeURIComponent(json)));
+  return b64.replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");}
+function decodeCfg(s){try{let b64=s.replace(/-/g,"+").replace(/_/g,"/");while(b64.length%4)b64+="=";
+  return JSON.parse(decodeURIComponent(escape(atob(b64))));}catch(e){return null;}}
+function clientLink(){const base=location.href.split("#")[0].split("?")[0];
+  return base+"#c="+encodeCfg(consultant);}
+function applyIdentity(){
+  const name=consultant.name||"Consultor de Seguro de Vida";
+  $("hdr-name").textContent=name;
+  $("hdr-role").textContent=consultant.role||"Especialista em proteção familiar e patrimonial";
+  $("hdr-brand").textContent=consultant.brand||"";
+  document.title="Anamnese Patrimonial — "+name;
+  const photo=consultant.photo||consultant.photoUrl||"";
+  [["hdr-photo","hdr-initials"],["cfg-photo-preview","cfg-initials"]].forEach(([img,ini])=>{
+    if(photo){$(img).src=photo;$(img).classList.remove("hidden");$(ini).classList.add("hidden");}
+    else{$(img).classList.add("hidden");$(ini).classList.remove("hidden");$(ini).textContent=initials(consultant.name);}
+  });
+}
+function readCfgForm(){
+  consultant.name=$("cfg-name").value.trim();
+  consultant.whatsapp=digits($("cfg-whatsapp").value);
+  consultant.role=$("cfg-role").value.trim();
+  consultant.brand=$("cfg-brand").value.trim();
+  consultant.photoUrl=$("cfg-photo-url").value.trim();
+  consultant.welcome=$("cfg-welcome").value.trim()||DEFAULT_WELCOME;
+}
+function fillCfgForm(){
+  $("cfg-name").value=consultant.name||"";$("cfg-whatsapp").value=fmtPhone(consultant.whatsapp||"");
+  $("cfg-role").value=consultant.role||"";$("cfg-brand").value=consultant.brand||"";
+  $("cfg-photo-url").value=consultant.photoUrl||"";$("cfg-welcome").value=consultant.welcome||DEFAULT_WELCOME;
+}
+function saveCfg(){readCfgForm();try{localStorage.setItem("anamneseConsultor",JSON.stringify(consultant));}catch(e){}
+  applyIdentity();toast("Identidade salva neste aparelho.");}
+function validateConsultant(){
+  readCfgForm();const errs=[];
+  if(consultant.name.length<3)errs.push("informe seu nome completo.");
+  if(!phoneOk(consultant.whatsapp))errs.push("informe seu WhatsApp válido com DDD — é para ele que o cliente devolve a entrevista.");
+  return errs;
+}
+$("cfg-photo").addEventListener("change",e=>{
+  const file=e.target.files[0];if(!file)return;
+  const img=new Image();const url=URL.createObjectURL(file);
+  img.onload=()=>{const size=160;const cv=document.createElement("canvas");cv.width=size;cv.height=size;
+    const ctx=cv.getContext("2d");const s=Math.min(img.width,img.height);
+    ctx.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,size,size);
+    consultant.photo=cv.toDataURL("image/jpeg",0.62);URL.revokeObjectURL(url);
+    applyIdentity();toast("Foto pronta. Toque em salvar minha identidade.");};
+  img.src=url;
+});
+["cfg-name","cfg-role","cfg-brand","cfg-photo-url"].forEach(id=>$(id).addEventListener("input",()=>{readCfgForm();applyIdentity();}));
+$("cfg-whatsapp").addEventListener("input",e=>{e.target.value=fmtPhone(e.target.value);});
+$("cfg-save").addEventListener("click",()=>{const errs=validateConsultant();
+  if(showErr("consultant-err",errs))return;showErr("consultant-err",[]);saveCfg();});
+$("cfg-preview").addEventListener("click",()=>{const errs=validateConsultant();
+  if(showErr("consultant-err",errs))return;saveCfg();location.hash="c="+encodeCfg(consultant);location.reload();});
+
+function welcomeFor(clientFirst){
+  const first=(clientFirst||"").trim().split(/\s+/)[0]||"";
+  let text=consultant.welcome||DEFAULT_WELCOME;
+  text=first?text.replaceAll("{cliente}",first):text.replaceAll(", {cliente}","").replaceAll("{cliente}","você");
+  return text.replaceAll("{consultor}",consultant.name||"seu consultor");
+}
+function consultantMessage(){
+  const dstName=$("dst-name").value.trim();
+  return welcomeFor(dstName)+"\n\n*Responda aqui, leva poucos minutos:*\n"+clientLink()+
+    "\n\nAo final, toque em *Solicitar cotação pelo WhatsApp* para me devolver suas respostas.\n\n"+(consultant.name||"")+
+    (consultant.role?"\n"+consultant.role:"");
+}
+function validateSend(){
+  const errs=validateConsultant();
+  if($("dst-name").value.trim().length<2)errs.push("informe o nome do cliente.");
+  if(!phoneOk($("dst-phone").value))errs.push("informe o WhatsApp do cliente com DDD.");
+  if(!/^https?:\/\//i.test(location.href))errs.push("abra esta página já publicada (endereço https) para o link funcionar no celular do cliente.");
+  return errs;
+}
+$("dst-phone").addEventListener("input",e=>{e.target.value=fmtPhone(e.target.value);});
+$("send-to-client").addEventListener("click",()=>{
+  if(showErr("consultant-err",validateSend()))return;showErr("consultant-err",[]);saveCfg();
+  const url="https://wa.me/"+waNumber($("dst-phone").value)+"?text="+encodeURIComponent(consultantMessage());
+  window.open(url,"_blank")||(location.href=url);
+});
+async function copyText(text,ok){try{await navigator.clipboard.writeText(text);toast(ok);}
+  catch(e){prompt("Copie o texto abaixo:",text);}}
+$("copy-link").addEventListener("click",()=>{const errs=validateConsultant();
+  if(showErr("consultant-err",errs))return;saveCfg();copyText(clientLink(),"Link do cliente copiado.");});
+$("copy-message").addEventListener("click",()=>{if(showErr("consultant-err",validateSend()))return;
+  saveCfg();copyText(consultantMessage(),"Mensagem completa copiada.");});
+
+/* ---------- Cliente: navegação e validação ---------- */
+let screen=1;
+function go(n){screen=n;document.querySelectorAll("[data-screen]").forEach(s=>s.classList.toggle("hidden",+s.dataset.screen!==n));
+  document.querySelectorAll("[data-dot]").forEach(d=>d.classList.toggle("on",+d.dataset.dot===Math.min(n,3)));
+  $("progress-bar").style.width=(Math.min(n,3)/3*100)+"%";window.scrollTo({top:0,behavior:"smooth"});}
+function ageFrom(dob){if(!dob)return null;const d=new Date(dob+"T12:00:00");if(isNaN(d))return null;
+  const now=new Date();let a=now.getFullYear()-d.getFullYear();
+  if(now<new Date(now.getFullYear(),d.getMonth(),d.getDate()))a--;return a;}
+function validate1(){const errs=[];
+  if($("cli-name").value.trim().split(/\s+/).length<2)errs.push("informe seu nome completo.");
+  const age=ageFrom($("cli-dob").value);
+  if(age===null)errs.push("informe sua data de nascimento.");
+  else if(age<18||age>90)errs.push("a data de nascimento indica idade fora da faixa de contratação (18 a 90 anos) — confira a data.");
+  if(!phoneOk($("cli-phone").value))errs.push("informe seu WhatsApp válido com DDD.");
+  const em=$("cli-email").value.trim();
+  if(em&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em))errs.push("o e-mail parece incompleto.");
+  if(!$("cli-consent").checked)errs.push("marque a autorização para o consultor analisar e cotar.");
+  return errs;}
+function validate2(){const errs=[];
+  if(!$("fam-status").value)errs.push("selecione seu estado civil.");
+  const dep=$("fam-dependents").value;if(dep===""||+dep<0||+dep>20)errs.push("informe quantas pessoas dependem da sua renda (pode ser 0).");
+  const yrs=+$("fam-years").value;if(!yrs||yrs<1||yrs>40)errs.push("informe por quantos anos sua família precisaria de suporte (1 a 40).");
+  return errs;}
+function validate3(){const errs=[];
+  if(moneyVal("fin-expenses")<=0)errs.push("informe as despesas mensais da família — é a base do cálculo.");
+  if(moneyVal("fin-income")<0)errs.push("confira a renda mensal.");
+  const cap=+$("capital").value;if(cap<50000||cap>1000000)errs.push("o capital deve ficar entre R$ 50.000 e R$ 1.000.000.");
+  if(!chosen("cov").length)errs.push("mantenha ao menos a cobertura básica.");
+  return errs;}
+document.querySelectorAll("[data-next]").forEach(b=>b.addEventListener("click",()=>{
+  const n=+b.dataset.next;
+  if(n===2&&showErr("err-1",validate1()))return;showErr("err-1",[]);
+  if(n===3&&showErr("err-2",validate2()))return;showErr("err-2",[]);
+  if(n===3)recalc();go(n);}));
+document.querySelectorAll("[data-back]").forEach(b=>b.addEventListener("click",()=>go(+b.dataset.back)));
+$("cli-phone").addEventListener("input",e=>{e.target.value=fmtPhone(e.target.value);});
+
+/* ---------- Cálculo do capital sugerido ---------- */
+const CAP=1000000;
+function calc(){
+  const expenses=moneyVal("fin-expenses"),years=Math.min(40,Math.max(0,+$("fam-years").value||0));
+  const debts=moneyVal("fin-debts"),education=moneyVal("fin-education");
+  const reserve=moneyVal("fin-reserve"),existing=moneyVal("fin-existing");
+  const maintenance=expenses*12*years;
+  const gross=maintenance+debts+education;
+  const net=Math.max(0,gross-reserve-existing);
+  const suggested=Math.min(CAP,Math.ceil(net/10000)*10000);
+  return{expenses,years,debts,education,reserve,existing,maintenance,gross,net,suggested,over:net>CAP};
+}
+function recalc(){
+  const c=calc();
+  $("suggested-out").textContent=BRL(c.suggested);
+  const rows=[
+    ["Manter "+BRL(c.expenses)+"/mês por "+c.years+" ano(s)",c.maintenance],
+    ["Dívidas e financiamentos",c.debts],
+    ["Educação e objetivos",c.education],
+    ["Menos: reserva que já tem",-c.reserve],
+    ["Menos: seguro que já tem",-c.existing]
+  ].filter(r=>r[1]!==0);
+  $("calc-table").innerHTML=rows.map(r=>"<tr><td>"+r[0]+"</td><td>"+(r[1]<0?"− ":"")+BRL(Math.abs(r[1]))+"</td></tr>").join("")+
+    "<tr><td><b>Necessidade calculada</b></td><td><b>"+BRL(c.net)+"</b></td></tr>";
+  $("calc-note").textContent=c.over
+    ?"Sua necessidade calculada ("+BRL(c.net)+") passa do teto desta entrevista. O sugerido ficou em R$ 1.000.000 — o consultor pode cotar acima disso direto com você."
+    :"Sugerido arredondado para cima, em múltiplos de R$ 10.000, com teto de R$ 1.000.000. Você pode ajustar o capital abaixo.";
+  return c;
+}
+["fin-income","fin-expenses","fin-debts","fin-education","fin-reserve","fin-existing"].forEach(id=>{
+  $(id).addEventListener("input",e=>{const d=digits(e.target.value).slice(0,9);
+    e.target.value=d?Number(d).toLocaleString("pt-BR"):"";recalc();});});
+function setCapital(v){v=Math.max(50000,Math.min(CAP,Math.round(v/10000)*10000));
+  $("capital").value=v;$("capital-out").textContent=BRL(v);
+  $("capital-input").value=v.toLocaleString("pt-BR");}
+$("capital").addEventListener("input",e=>setCapital(+e.target.value));
+$("capital-input").addEventListener("input",e=>{const d=digits(e.target.value).slice(0,7);
+  e.target.value=d?Number(d).toLocaleString("pt-BR"):"";});
+$("capital-input").addEventListener("change",e=>setCapital(parseInt(digits(e.target.value)||"50000",10)));
+$("use-suggested").addEventListener("click",()=>{const c=recalc();
+  setCapital(Math.max(50000,c.suggested));toast("Capital ajustado para o sugerido: "+BRL(+$("capital").value));});
+
+/* ---------- Resumo e devolução pelo WhatsApp ---------- */
+function buildSummary(){
+  const c=calc();const age=ageFrom($("cli-dob").value);
+  const dob=$("cli-dob").value?$("cli-dob").value.split("-").reverse().join("/"):"";
+  const lines=[];
+  lines.push("*SOLICITAÇÃO DE COTAÇÃO — SEGURO DE VIDA*");
+  lines.push("");
+  lines.push("Olá, "+(consultant.name||"consultor")+"! Preenchi a anamnese patrimonial e solicito a cotação abaixo.");
+  lines.push("");
+  lines.push("*Cliente:* "+$("cli-name").value.trim());
+  lines.push("*Nascimento:* "+dob+(age!==null?" ("+age+" anos)":""));
+  lines.push("*WhatsApp:* "+fmtPhone($("cli-phone").value));
+  if($("cli-email").value.trim())lines.push("*E-mail:* "+$("cli-email").value.trim());
+  lines.push("");
+  lines.push("*ESTÁGIO 2 — FAMÍLIA*");
+  lines.push("Estado civil: "+$("fam-status").value);
+  lines.push("Dependentes da minha renda: "+$("fam-dependents").value+($("fam-ages").value.trim()?" ("+$("fam-ages").value.trim()+")":""));
+  lines.push("Anos de suporte necessários: "+$("fam-years").value);
+  if($("fam-notes").value.trim())lines.push("Contexto: "+$("fam-notes").value.trim());
+  lines.push("");
+  lines.push("*ESTÁGIO 3 — FINANCEIRO*");
+  lines.push("Renda mensal: "+BRL(moneyVal("fin-income")));
+  lines.push("Despesas mensais da família: "+BRL(c.expenses));
+  lines.push("Dívidas/financiamentos: "+BRL(c.debts));
+  lines.push("Educação/objetivos: "+BRL(c.education));
+  lines.push("Reserva atual: "+BRL(c.reserve));
+  lines.push("Seguro de vida atual: "+BRL(c.existing));
+  if($("fin-notes").value.trim())lines.push("Observações: "+$("fin-notes").value.trim());
+  lines.push("");
+  lines.push("*CAPITAL*");
+  lines.push("Necessidade calculada: "+BRL(c.net));
+  lines.push("Capital sugerido (teto R$ 1.000.000): "+BRL(c.suggested));
+  lines.push("*Capital que quero cotar: "+BRL(+$("capital").value)+"*");
+  lines.push("");
+  lines.push("*COBERTURAS ESCOLHIDAS ("+chosen("cov").length+")*");
+  chosen("cov").forEach(v=>lines.push("• "+v));
+  lines.push("");
+  const ast=chosen("ast");
+  lines.push("*ASSISTÊNCIAS ESCOLHIDAS ("+ast.length+")*");
+  if(ast.length)ast.forEach(v=>lines.push("• "+v));else lines.push("• Nenhuma selecionada");
+  lines.push("");
+  lines.push("Aguardo sua cotação para este capital, coberturas e assistências. Obrigado(a)!");
+  return lines.join("\n");
+}
+$("to-summary").addEventListener("click",()=>{
+  if(showErr("err-3",validate3()))return;showErr("err-3",[]);
+  $("summary-text").textContent=buildSummary();go(4);});
+$("send-quote").addEventListener("click",()=>{
+  if(!phoneOk(consultant.whatsapp)){showErr("err-4",["o link não traz o WhatsApp do consultor. Peça um novo link a ele."]);return;}
+  showErr("err-4",[]);
+  const url="https://wa.me/"+waNumber(consultant.whatsapp)+"?text="+encodeURIComponent(buildSummary());
+  window.open(url,"_blank")||(location.href=url);
+  toast("WhatsApp aberto com a mensagem pronta — aperte enviar lá para concluir.");
+});
+$("copy-summary").addEventListener("click",()=>copyText(buildSummary(),"Resumo copiado."));
+$("clear-all").addEventListener("click",()=>{
+  if(!confirm("Apagar todas as respostas e recomeçar?"))return;
+  document.querySelectorAll("#client-mode input, #client-mode textarea, #client-mode select").forEach(el=>{
+    if(el.type==="checkbox"){if(!el.disabled)el.checked=false;}
+    else el.value="";});
+  setCapital(100000);recalc();go(1);toast("Tudo apagado.");});
+
+/* ---------- Inicialização: modo pelo link ---------- */
+(function init(){
+  const hash=new URLSearchParams(location.hash.replace(/^#/,""));
+  const cfgParam=hash.get("c");
+  const clientMode=!!cfgParam||new URLSearchParams(location.search).get("modo")==="cliente";
+  if(clientMode){
+    const cfg=cfgParam?decodeCfg(cfgParam):null;
+    if(cfg)consultant=Object.assign(consultant,cfg);
+    $("client-mode").classList.remove("hidden");
+    $("hdr-badge").textContent="Anamnese Patrimonial";
+    $("welcome-text").textContent=welcomeFor("");
+    applyIdentity();setCapital(100000);recalc();go(1);
+    if(!phoneOk(consultant.whatsapp))
+      toast("Atenção: este link não traz o WhatsApp do consultor. Você pode preencher, mas peça um novo link para enviar.");
+  }else{
+    try{const saved=JSON.parse(localStorage.getItem("anamneseConsultor")||"null");
+      if(saved)consultant=Object.assign(consultant,saved);}catch(e){}
+    $("consultant-mode").classList.remove("hidden");
+    $("hdr-badge").textContent="Área do consultor";
+    fillCfgForm();applyIdentity();
+  }
+})();
+</script>
+</body>
+</html>
