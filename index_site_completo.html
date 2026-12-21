@@ -2039,8 +2039,126 @@ Da gestão reativa à visão de futuro.</p>
 })();
 </script>
 
-\n<script id="gustavo-cloud-sync-v1">\n(function () {\n  'use strict';\n  const CFG = window.GUSTAVO_CLOUD_CONFIG || {};\n  let client = null;\n  let cloudReady = false;\n\n  function configured() { return !!(CFG.url && (CFG.publishableKey || CFG.anonKey) && window.supabase && window.supabase.createClient); }
-  function getPublicKey() { return CFG.publishableKey || CFG.anonKey || ''; }\n\n  async function initCloud() {\n    if (!configured()) return false;\n    try {\n      client = window.supabase.createClient(CFG.url, getPublicKey(), { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });\n      const { data: { session } } = await client.auth.getSession();\n      cloudReady = true;\n      window.__gustavoCloudClient = client;\n      window.__gustavoCloudSession = session || null;\n      client.auth.onAuthStateChange(function (_event, sessionNow) { window.__gustavoCloudSession = sessionNow || null; });\n      await loadCloudPublications();\n      return true;\n    } catch (e) {\n      console.warn('Sincronização online indisponível:', e);\n      return false;\n    }\n  }\n\n  async function loadCloudPublications() {\n    if (!client) return;\n    const { data, error } = await client.from('site_publications').select('*').order('created_at', { ascending: false });\n    if (error) { console.warn('Não foi possível carregar publicações online:', error); return; }\n    if (!Array.isArray(data)) return;\n    const cloudItems = data.map(function (row) {\n      return {\n        id: Number(row.id),\n        title: row.title, category: row.category, date: row.date, tag: row.tag,\n        summary: row.summary, content: row.content, images: Array.isArray(row.images) ? row.images : []\n      };\n    });\n    const defaults = (typeof defaultPublications !== 'undefined' ? defaultPublications : []).map(function (x) { return Object.assign({}, x); });\n    const byTitle = new Map(cloudItems.map(function (x) { return [x.title, x]; }));\n    const merged = defaults.map(function (x) { return byTitle.has(x.title) ? Object.assign({}, x, byTitle.get(x.title)) : x; });\n    cloudItems.forEach(function (x) { if (!merged.some(function (m) { return m.title === x.title; })) merged.push(x); });\n    publications = merged;\n    window.publications = publications;\n    try { if (window.__gustavoPersistPublications) await window.__gustavoPersistPublications(publications); } catch (e) {}\n    if (typeof renderPublications === 'function') renderPublications('all');\n  }\n\n  async function cloudInsert(post) {\n    if (!client) return { ok: false, error: 'cloud_not_configured' };\n    const { data: { session } } = await client.auth.getSession();\n    if (!session || !session.user) return { ok: false, error: 'not_authenticated' };\n    if ((session.user.email || '').toLowerCase() !== (CFG.adminEmail || '').toLowerCase()) return { ok: false, error: 'not_authorized' };\n    const payload = { title: post.title, category: post.category, date: post.date, tag: post.tag, summary: post.summary, content: post.content, images: post.images || [] };\n    const { data, error } = await client.from('site_publications').insert(payload).select('*').single();\n    if (error) return { ok: false, error: error.message || 'insert_failed' };\n    if (data) post.id = Number(data.id);\n    return { ok: true, data: data };\n  }\n\n  window.closeCloudAuthModal = function () { document.getElementById('cloudAuthModal')?.classList.add('hidden'); };\n  window.signInCloud = async function (event) {\n    event.preventDefault();\n    const feedback = document.getElementById('cloudAuthFeedback');\n    const button = document.getElementById('cloudAuthSubmit');\n    if (!client) { if (feedback) feedback.textContent = 'A sincronização online ainda não foi configurada.'; return; }\n    button.disabled = true; feedback.textContent = 'Entrando…';\n    const email = document.getElementById('cloudAuthEmail').value.trim();\n    const password = document.getElementById('cloudAuthPassword').value;\n    const { error } = await client.auth.signInWithPassword({ email, password });\n    button.disabled = false;\n    if (error) { feedback.textContent = 'Não foi possível entrar. Verifique e-mail e senha.'; return; }\n    feedback.textContent = 'Acesso confirmado. Abrindo publicação…';\n    setTimeout(function () { closeCloudAuthModal(); restoreDraft(); document.getElementById('addModal')?.classList.remove('hidden'); }, 250);\n  };\n\n  const originalOpenAdd = window.openAddModal;\n  window.openAddModal = async function () {\n    if (!configured()) {\n      originalOpenAdd();\n      return;\n    }\n    if (!client) await initCloud();\n    const { data: { session } } = await client.auth.getSession();\n    if (session && session.user && (session.user.email || '').toLowerCase() === (CFG.adminEmail || '').toLowerCase()) {\n      restoreDraft(); document.getElementById('addModal')?.classList.remove('hidden');\n    } else {\n      document.getElementById('cloudAuthModal')?.classList.remove('hidden');\n    }\n  };\n\n  const originalHandle = window.handleNewPublication;\n  window.handleNewPublication = async function (event) {\n    if (!configured() || !client) { return originalHandle(event); }\n    event.preventDefault();\n    const title = document.getElementById('pubTitle')?.value?.trim() || '';\n    const category = document.getElementById('pubCategory')?.value || 'estrategia';\n    const summary = document.getElementById('pubSummary')?.value?.trim() || '';\n    const content = document.getElementById('pubContent')?.value || '';\n    const imageFiles = [document.getElementById('pubImage1')?.files?.[0], document.getElementById('pubImage2')?.files?.[0]].filter(Boolean);\n    const images = [];\n    try { for (const file of imageFiles) images.push(await compressPublicationImageRobust(file)); }\n    catch (e) { alert('Não foi possível processar uma das imagens. Tente novamente com uma imagem menor.'); return; }\n    const categoryNames = { estrategia:'Estratégia B2B', protecao:'Proteção Patrimonial', governanca:'Governança', linkedin:'Artigo do LinkedIn', infograficos:'Infográfico' };\n    const newPost = { title, category, date:new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'}), tag:categoryNames[category]||'Artigo', summary, content, images };\n    const result = await cloudInsert(newPost);\n    if (!result.ok) { alert(result.error === 'not_authenticated' ? 'Entre para publicar.' : result.error === 'not_authorized' ? 'Este acesso não está autorizado para publicar.' : 'Não foi possível salvar a publicação online.'); return; }\n    publications.unshift(newPost); window.publications = publications;\n    try { await window.__gustavoPersistPublications?.(publications); } catch (e) {}\n    renderPublications('all'); closeAddModal(); try { clearDraft(); } catch(e) {}\n    if (event.target && typeof event.target.reset === 'function') event.target.reset();\n    showPublicationSavedMessage('Publicação salva online. Ela ficará disponível no computador, tablet e celular.');\n  };\n\n  document.addEventListener('DOMContentLoaded', function () { initCloud(); }, { once:true });\n})();\n</script>\n
+
+<script id="gustavo-cloud-sync-v1">
+(function () {
+  'use strict';
+  const CFG = window.GUSTAVO_CLOUD_CONFIG || {};
+  let client = null;
+  let cloudReady = false;
+
+  function configured() { return !!(CFG.url && (CFG.publishableKey || CFG.anonKey) && window.supabase && window.supabase.createClient); }
+  function getPublicKey() { return CFG.publishableKey || CFG.anonKey || ''; }
+
+  async function initCloud() {
+    if (!configured()) return false;
+    try {
+      client = window.supabase.createClient(CFG.url, getPublicKey(), { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
+      const { data: { session } } = await client.auth.getSession();
+      cloudReady = true;
+      window.__gustavoCloudClient = client;
+      window.__gustavoCloudSession = session || null;
+      client.auth.onAuthStateChange(function (_event, sessionNow) { window.__gustavoCloudSession = sessionNow || null; });
+      await loadCloudPublications();
+      return true;
+    } catch (e) {
+      console.warn('Sincronização online indisponível:', e);
+      return false;
+    }
+  }
+
+  async function loadCloudPublications() {
+    if (!client) return;
+    const { data, error } = await client.from('site_publications').select('*').order('created_at', { ascending: false });
+    if (error) { console.warn('Não foi possível carregar publicações online:', error); return; }
+    if (!Array.isArray(data)) return;
+    const cloudItems = data.map(function (row) {
+      return {
+        id: Number(row.id),
+        title: row.title, category: row.category, date: row.date, tag: row.tag,
+        summary: row.summary, content: row.content, images: Array.isArray(row.images) ? row.images : []
+      };
+    });
+    const defaults = (typeof defaultPublications !== 'undefined' ? defaultPublications : []).map(function (x) { return Object.assign({}, x); });
+    const byTitle = new Map(cloudItems.map(function (x) { return [x.title, x]; }));
+    const merged = defaults.map(function (x) { return byTitle.has(x.title) ? Object.assign({}, x, byTitle.get(x.title)) : x; });
+    cloudItems.forEach(function (x) { if (!merged.some(function (m) { return m.title === x.title; })) merged.push(x); });
+    publications = merged;
+    window.publications = publications;
+    try { if (window.__gustavoPersistPublications) await window.__gustavoPersistPublications(publications); } catch (e) {}
+    if (typeof renderPublications === 'function') renderPublications('all');
+  }
+
+  async function cloudInsert(post) {
+    if (!client) return { ok: false, error: 'cloud_not_configured' };
+    const { data: { session } } = await client.auth.getSession();
+    if (!session || !session.user) return { ok: false, error: 'not_authenticated' };
+    if ((session.user.email || '').toLowerCase() !== (CFG.adminEmail || '').toLowerCase()) return { ok: false, error: 'not_authorized' };
+    const payload = { title: post.title, category: post.category, date: post.date, tag: post.tag, summary: post.summary, content: post.content, images: post.images || [] };
+    const { data, error } = await client.from('site_publications').insert(payload).select('*').single();
+    if (error) return { ok: false, error: error.message || 'insert_failed' };
+    if (data) post.id = Number(data.id);
+    return { ok: true, data: data };
+  }
+
+  window.closeCloudAuthModal = function () { document.getElementById('cloudAuthModal')?.classList.add('hidden'); };
+  window.signInCloud = async function (event) {
+    event.preventDefault();
+    const feedback = document.getElementById('cloudAuthFeedback');
+    const button = document.getElementById('cloudAuthSubmit');
+    if (!client) { if (feedback) feedback.textContent = 'A sincronização online ainda não foi configurada.'; return; }
+    button.disabled = true; feedback.textContent = 'Entrando…';
+    const email = document.getElementById('cloudAuthEmail').value.trim();
+    const password = document.getElementById('cloudAuthPassword').value;
+    const { error } = await client.auth.signInWithPassword({ email, password });
+    button.disabled = false;
+    if (error) { feedback.textContent = 'Não foi possível entrar. Verifique e-mail e senha.'; return; }
+    feedback.textContent = 'Acesso confirmado. Abrindo publicação…';
+    setTimeout(function () { closeCloudAuthModal(); restoreDraft(); document.getElementById('addModal')?.classList.remove('hidden'); }, 250);
+  };
+
+  const originalOpenAdd = window.openAddModal;
+  window.openAddModal = async function () {
+    if (!configured()) {
+      originalOpenAdd();
+      return;
+    }
+    if (!client) await initCloud();
+    const { data: { session } } = await client.auth.getSession();
+    if (session && session.user && (session.user.email || '').toLowerCase() === (CFG.adminEmail || '').toLowerCase()) {
+      restoreDraft(); document.getElementById('addModal')?.classList.remove('hidden');
+    } else {
+      document.getElementById('cloudAuthModal')?.classList.remove('hidden');
+    }
+  };
+
+  const originalHandle = window.handleNewPublication;
+  window.handleNewPublication = async function (event) {
+    if (!configured() || !client) { return originalHandle(event); }
+    event.preventDefault();
+    const title = document.getElementById('pubTitle')?.value?.trim() || '';
+    const category = document.getElementById('pubCategory')?.value || 'estrategia';
+    const summary = document.getElementById('pubSummary')?.value?.trim() || '';
+    const content = document.getElementById('pubContent')?.value || '';
+    const imageFiles = [document.getElementById('pubImage1')?.files?.[0], document.getElementById('pubImage2')?.files?.[0]].filter(Boolean);
+    const images = [];
+    try { for (const file of imageFiles) images.push(await compressPublicationImageRobust(file)); }
+    catch (e) { alert('Não foi possível processar uma das imagens. Tente novamente com uma imagem menor.'); return; }
+    const categoryNames = { estrategia:'Estratégia B2B', protecao:'Proteção Patrimonial', governanca:'Governança', linkedin:'Artigo do LinkedIn', infograficos:'Infográfico' };
+    const newPost = { title, category, date:new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'}), tag:categoryNames[category]||'Artigo', summary, content, images };
+    const result = await cloudInsert(newPost);
+    if (!result.ok) { alert(result.error === 'not_authenticated' ? 'Entre para publicar.' : result.error === 'not_authorized' ? 'Este acesso não está autorizado para publicar.' : 'Não foi possível salvar a publicação online.'); return; }
+    publications.unshift(newPost); window.publications = publications;
+    try { await window.__gustavoPersistPublications?.(publications); } catch (e) {}
+    renderPublications('all'); closeAddModal(); try { clearDraft(); } catch(e) {}
+    if (event.target && typeof event.target.reset === 'function') event.target.reset();
+    showPublicationSavedMessage('Publicação salva online. Ela ficará disponível no computador, tablet e celular.');
+  };
+
+  document.addEventListener('DOMContentLoaded', function () { initCloud(); }, { once:true });
+})();
+</script>
+
 <!-- ACESSOS DO TREINAMENTO COMERCIAL — adicionado sem alterar o restante da página -->
 <div id="treinamentoComercialModal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-5" role="dialog" aria-modal="true" aria-labelledby="treinamentoComercialModalTitle">
   <div class="w-full max-w-5xl max-h-[92vh] overflow-y-auto rounded-3xl border border-gold-500/40 bg-obsidian shadow-2xl p-5 sm:p-7 md:p-9 relative overscroll-contain">
