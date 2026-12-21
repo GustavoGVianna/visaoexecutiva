@@ -1442,6 +1442,9 @@ Da gestão reativa à visão de futuro.</p>
     }
 
     async function compressPublicationImage(file) {
+      if (typeof window.compressPublicationImageRobust === 'function') {
+        return window.compressPublicationImageRobust(file);
+      }
       return await new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => {
@@ -1992,31 +1995,93 @@ Da gestão reativa à visão de futuro.</p>
   };
 
   async function compressPublicationImageRobust(file) {
-    return await new Promise(function(resolve, reject) {
-      const reader = new FileReader();
-      reader.onload = function () {
-        const img = new Image();
-        img.onload = function () {
-          // Redução para manter o arquivo leve sem comprometer a leitura do infográfico.
-          const maxSide = 1400;
-          const scale = Math.min(1, maxSide / Math.max(img.naturalWidth || img.width, img.naturalHeight || img.height));
+    // Android: createImageBitmap decodifica direto do arquivo, já com a
+    // orientação EXIF; FileReader + Image é o caminho alternativo. Se o
+    // canvas falhar, devolve o arquivo original em vez de bloquear a
+    // publicação com o alerta de imagem.
+    function readOriginalDataUrl() {
+      return new Promise(function (resolve, reject) {
+        const reader = new FileReader();
+        reader.onload = function () { resolve(reader.result); };
+        reader.onerror = function () { reject(reader.error || new Error('Falha na leitura')); };
+        reader.onabort = function () { reject(new Error('Leitura cancelada')); };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function drawCompressed(source, sourceWidth, sourceHeight) {
+      if (!sourceWidth || !sourceHeight) throw new Error('Imagem sem dimensões');
+      // Tenta do maior para o menor: em aparelho com pouca memória de
+      // canvas, reduzir o teto costuma destravar a conversão.
+      const attempts = [1400, 1024, 768];
+      let lastError = null;
+      for (const maxSide of attempts) {
+        try {
+          const scale = Math.min(1, maxSide / Math.max(sourceWidth, sourceHeight));
           const canvas = document.createElement('canvas');
-          canvas.width = Math.max(1, Math.round(img.width * scale));
-          canvas.height = Math.max(1, Math.round(img.height * scale));
-          const ctx = canvas.getContext('2d', { alpha: false });
-          if (!ctx) { reject(new Error('Canvas indisponível')); return; }
+          canvas.width = Math.max(1, Math.round(sourceWidth * scale));
+          canvas.height = Math.max(1, Math.round(sourceHeight * scale));
+          const ctx = canvas.getContext('2d', { alpha: false }) || canvas.getContext('2d');
+          if (!ctx) throw new Error('Canvas indisponível');
           ctx.fillStyle = '#ffffff';
           ctx.fillRect(0, 0, canvas.width, canvas.height);
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          resolve(canvas.toDataURL('image/jpeg', 0.78));
-        };
-        img.onerror = function () { reject(new Error('Imagem inválida')); };
-        img.src = reader.result;
-      };
-      reader.onerror = function () { reject(reader.error || new Error('Falha na leitura')); };
-      reader.readAsDataURL(file);
-    });
+          ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+          if (typeof dataUrl === 'string' && dataUrl.indexOf('data:image/') === 0 && dataUrl.length > 100) {
+            return dataUrl;
+          }
+          throw new Error('Canvas não gerou imagem');
+        } catch (e) {
+          lastError = e;
+        }
+      }
+      throw lastError || new Error('Canvas indisponível');
+    }
+
+    // Caminho principal: createImageBitmap com orientação EXIF aplicada.
+    try {
+      if (typeof createImageBitmap !== 'function') throw new Error('createImageBitmap indisponível');
+      let bitmap = null;
+      try {
+        bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+      } catch (e) {
+        bitmap = await createImageBitmap(file);
+      }
+      try {
+        return drawCompressed(bitmap, bitmap.width, bitmap.height);
+      } finally {
+        if (bitmap && typeof bitmap.close === 'function') bitmap.close();
+      }
+    } catch (e) {
+      // Segue para o caminho alternativo abaixo.
+    }
+
+    // Caminho alternativo: FileReader + Image. Navegadores atuais já
+    // aplicam a orientação EXIF ao carregar a imagem, e
+    // naturalWidth/naturalHeight refletem as dimensões orientadas.
+    let originalDataUrl = null;
+    try {
+      originalDataUrl = await readOriginalDataUrl();
+      const img = await new Promise(function (resolve, reject) {
+        const image = new Image();
+        image.onload = function () { resolve(image); };
+        image.onerror = function () { reject(new Error('Imagem inválida')); };
+        image.src = originalDataUrl;
+      });
+      return drawCompressed(img, img.naturalWidth || img.width, img.naturalHeight || img.height);
+    } catch (e) {
+      // Último recurso: publica com o arquivo original, sem comprimir.
+      // Só rejeita se o arquivo estiver ilegível.
+      if (originalDataUrl) return originalDataUrl;
+      return await readOriginalDataUrl();
+    }
   }
+
+  // O bloco da nuvem (gustavo-cloud-sync-v1) roda em outro escopo e chama
+  // esta funcao pelo nome global. Sem expor no window, ele caía em
+  // ReferenceError e mostrava o alerta de imagem para qualquer arquivo,
+  // de qualquer tamanho.
+  window.compressPublicationImageRobust = compressPublicationImageRobust;
 
   // Na abertura, o IndexedDB substitui a cópia temporária do localStorage.
   window.addEventListener('load', function () {
