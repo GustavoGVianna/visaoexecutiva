@@ -7,7 +7,7 @@
 <meta property="og:title" content="Anamnese Patrimonial — Seguro de Vida">
 <meta property="og:description" content="Responda à entrevista, veja o capital sugerido e solicite sua cotação pelo WhatsApp.">
 <meta property="og:type" content="website">
-<title>Anamnese Patrimonial — Seguro de Vida</title>
+<title>Anamnese Patrimonial — Demonstração</title>
 <style>
 :root{--bg:#03101f;--panel:#071a30;--panel2:#0a2240;--line:#1d3a5f;--gold:#d4af37;--gold2:#f0d27a;--text:#f4f7fb;--muted:#a9bcd4;--green:#22c55e;--red:#f87171;--radius:16px}
 *{box-sizing:border-box}
@@ -79,6 +79,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:28px}
 </style>
 </head>
 <body>
+<div id="demo-banner" style="position:sticky;top:0;z-index:999;background:#8a6d1f;color:#fff;text-align:center;padding:10px 14px;font:700 15px/1.35 system-ui,sans-serif">DEMONSTRAÇÃO — você pode preencher, ver o cálculo e montar a proposta, mas o envio pelo WhatsApp está bloqueado nesta versão. A versão completa é para consultores.</div>
 <div class="wrap">
 <header class="top">
   <img id="hdr-photo" class="avatar hidden" alt="Foto do consultor">
@@ -480,7 +481,18 @@ function centsVal(id){
   const n=parseFloat(v);return isNaN(n)?0:n;
 }
 const BRL2=v=>Number(v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL",minimumFractionDigits:2,maximumFractionDigits:2});
-function propLines(id){return $(id).value.split(/\n+/).map(x=>x.replace(/^[•\-*]\s*/,"").trim()).filter(Boolean);}
+function propLines(id){
+  const seen=new Set();
+  return $(id).value.split(/\n+/)
+    .map(x=>x.replace(/^[•\-*]\s*/,"").replace(/\*+/g,"").trim())
+    .filter(x=>{
+      if(!x)return false;
+      const k=x.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase();
+      if(/^(COBERTURAS|ASSISTENCIAS)\s+(ESCOLHIDAS|INCLUIDAS)(\s*\(\d+\))?\s*:?$/.test(k))return false;
+      if(seen.has(k))return false;
+      seen.add(k);return true;
+    });
+}
 function buildProposal(){
   const name=$("prop-name").value.trim();
   const first=name.split(/\s+/)[0]||"";
@@ -721,6 +733,17 @@ $("clear-all").addEventListener("click",()=>{
     fillCfgForm();applyIdentity();setProposalValidity();refreshProposal();
   }
 })();
+</script>
+<script>
+/* Versão de demonstração: bloqueia envio/cópia que entregaria o fluxo completo. */
+document.addEventListener('click',function(e){
+  var ids=['send-to-client','copy-link','copy-message','send-quote','copy-summary','send-proposal','copy-proposal'];
+  var t=e.target.closest?e.target.closest('button'):null;
+  if(t&&ids.indexOf(t.id)>=0){
+    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+    alert('Esta é a versão de demonstração. O envio pelo WhatsApp, a cópia do link do cliente e o envio da proposta funcionam na versão completa, feita para consultores.');
+  }
+},true);
 </script>
 </body>
 </html>
